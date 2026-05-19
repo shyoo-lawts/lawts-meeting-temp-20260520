@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>채무대응팀 업무 프로세스 점검 회의 · 2026-05-20</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --ink-900: #0f172a;
+    --ink-700: #334155;
+    --ink-500: #64748b;
+    --ink-300: #cbd5e1;
+    --ink-100: #f1f5f9;
+    --ink-50:  #f8fafc;
+    --accent:  #1e3a5f;       /* 다크 네이비 (채무대응팀 강조) */
+    --accent-soft: #e2e8f0;
+    --warn:    #b45309;       /* 따뜻한 톤 (병목) */
+    --warn-soft: #fef3c7;
+    --good:    #047857;       /* 그린 (개선안) */
+    --good-soft: #d1fae5;
+    --info:    #1d4ed8;       /* 블루 (보조) */
+    --info-soft: #dbeafe;
+  }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo',
+                 'Noto Sans KR', 'Segoe UI', sans-serif;
+    color: var(--ink-900);
+    background: #fff;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .ink-900 { color: var(--ink-900); }
+  .ink-700 { color: var(--ink-700); }
+  .ink-500 { color: var(--ink-500); }
+  .bg-ink-50  { background: var(--ink-50); }
+  .bg-ink-100 { background: var(--ink-100); }
+  .border-ink-300 { border-color: var(--ink-300); }
+  .text-accent { color: var(--accent); }
+  .bg-accent   { background: var(--accent); }
+  .bg-accent-soft { background: var(--accent-soft); }
+  .text-warn   { color: var(--warn); }
+  .bg-warn-soft { background: var(--warn-soft); }
+  .text-good   { color: var(--good); }
+  .bg-good-soft { background: var(--good-soft); }
+  .text-info   { color: var(--info); }
+  .bg-info-soft { background: var(--info-soft); }
+
+  /* 부드러운 카드 */
+  .card {
+    background: #fff;
+    border: 1px solid var(--ink-300);
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    transition: box-shadow .2s ease, transform .2s ease;
+  }
+  .card:hover { box-shadow: 0 6px 16px rgba(15,23,42,0.08); }
+
+  /* 섹션 라벨 */
+  .section-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: .12em;
+    color: var(--ink-500); text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-label::before {
+    content: ""; width: 18px; height: 1px; background: var(--ink-300);
+  }
+
+  /* 타임라인 */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px;
+    width: 2px; background: var(--ink-100);
+  }
+  .timeline-item { position: relative; padding-bottom: 18px; }
+  .timeline-item::before {
+    content: ""; position: absolute; left: -25px; top: 8px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #fff; border: 2px solid var(--accent);
+  }
+  .timeline-item.warn::before { border-color: var(--warn); }
+  .timeline-item.good::before { border-color: var(--good); }
+
+  /* 펼침 */
+  details.expander summary {
+    cursor: pointer; list-style: none;
+    padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    user-select: none;
+  }
+  details.expander summary::-webkit-details-marker { display: none; }
+  details.expander summary .caret {
+    transition: transform .2s ease;
+    color: var(--ink-500);
+  }
+  details.expander[open] summary .caret { transform: rotate(90deg); }
+  details.expander .panel {
+    padding: 0 14px 14px 14px;
+    border-top: 1px dashed var(--ink-300);
+  }
+
+  /* 탭 */
+  .tab-btn {
+    padding: 10px 14px;
+    border: 1px solid var(--ink-300);
+    background: #fff;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ink-700);
+    transition: all .15s ease;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* 병목 카드 */
+  .bottleneck-card {
+    border-left: 3px solid var(--warn);
+    background: linear-gradient(to right, var(--warn-soft) 0%, #fff 35%);
+    padding: 18px 20px;
+    border-radius: 8px;
+    border-top: 1px solid var(--ink-300);
+    border-right: 1px solid var(--ink-300);
+    border-bottom: 1px solid var(--ink-300);
+  }
+  .improve-card {
+    border-left: 3px solid var(--good);
+    background: linear-gradient(to right, var(--good-soft) 0%, #fff 30%);
+    padding: 16px 18px;
+    border-radius: 8px;
+    border-top: 1px solid var(--ink-300);
+    border-right: 1px solid var(--ink-300);
+    border-bottom: 1px solid var(--ink-300);
+  }
+  .badge {
+    display: inline-block; padding: 2px 8px; font-size: 11px;
+    border-radius: 999px; font-weight: 600;
+  }
+  .badge-low  { background: var(--good-soft); color: var(--good); }
+  .badge-mid  { background: var(--info-soft); color: var(--info); }
+  .badge-high { background: var(--warn-soft); color: var(--warn); }
+  .badge-ghost{ background: var(--ink-100);   color: var(--ink-700); }
+
+  /* 표 */
+  table.simple { width: 100%; border-collapse: collapse; }
+  table.simple th, table.simple td {
+    border: 1px solid var(--ink-300);
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 13px;
+    vertical-align: top;
+  }
+  table.simple th {
+    background: var(--ink-50);
+    font-weight: 600;
+    color: var(--ink-700);
+  }
+  table.simple td[contenteditable="true"] {
+    min-height: 28px;
+    cursor: text;
+  }
+  table.simple td[contenteditable="true"]:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: #fefce8;
+  }
+  table.simple td[contenteditable="true"]:hover {
+    background: #fafbfc;
+  }
+  table.simple td[contenteditable="true"]:empty::before {
+    content: '클릭하여 입력';
+    color: var(--ink-300);
+    font-size: 0.75rem;
+  }
+  table.simple td[contenteditable="true"]:focus::before,
+  table.simple td[contenteditable="true"]:not(:empty)::before {
+    content: '';
+  }
+  details.expander[open] .panel.bottleneck-list,
+  .bottleneck-checklist label {
+    cursor: pointer;
+  }
+  .bottleneck-checklist input[type="checkbox"]:checked + span {
+    text-decoration: line-through;
+    color: var(--ink-500);
+  }
+
+  /* 인쇄 */
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .card, .bottleneck-card, .improve-card { break-inside: avoid; box-shadow: none; }
+    .page-break { page-break-before: always; }
+    section { page-break-inside: avoid; }
+    details.expander { break-inside: avoid; }
+    details.expander[open] .panel { display: block; }
+    details.expander summary .caret { display: none; }
+  }
+
+  /* 메르메이드 컨테이너 */
+  .mermaid-wrap {
+    background: var(--ink-50);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    border: 1px solid var(--ink-300);
+  }
+
+  /* 차트 컨테이너 */
+  .chart-wrap {
+    position: relative;
+    height: 280px;
+  }
+
+  /* 모바일 */
+  @media (max-width: 640px) {
+    .chart-wrap { height: 240px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 상단 인쇄 버튼 -->
+<div class="no-print fixed top-4 right-4 z-50">
+  <button onclick="window.print()" class="bg-accent text-white text-sm px-4 py-2 rounded shadow hover:opacity-90">
+    A4 인쇄 / PDF 저장
+  </button>
+</div>
+
+<!-- =================================================== -->
+<!-- [1] 표지 -->
+<!-- =================================================== -->
+<section class="max-w-5xl mx-auto px-6 pt-16 pb-12">
+  <div class="section-label">법무법인 더스마트 · 내부 회의</div>
+  <h1 class="text-4xl font-bold ink-900 mb-3 tracking-tight">
+    채무대응팀 업무 프로세스 점검 회의
+  </h1>
+  <p class="text-lg ink-500 mb-10">
+    한정승인 · 상속포기 사건 흐름 진단, 그리고 개선 방향 합의
+  </p>
+
+  <div class="card p-5 mb-10 max-w-md">
+    <div class="section-label">일시</div>
+    <div class="text-xl font-semibold ink-900">2026. 5. 20. (수) 오전 11:00</div>
+    <div class="text-sm ink-500 mt-1">1시간 진행</div>
+  </div>
+
+  <div class="card p-6 bg-ink-50">
+    <div class="section-label">오늘의 안건 요약</div>
+    <ol class="text-sm ink-700 space-y-2 list-decimal pl-4">
+      <li>채무대응팀 업무 한눈에 보기 — 사건 유형 분포 · 처리량 · 평균 소요</li>
+      <li>의뢰 → 종결 17단계 표준 SOP 공유</li>
+      <li><span class="font-semibold text-warn">병목 5선</span> 진단 + 각 병목별 개선안 후보 검토</li>
+      <li>액션 아이템 합의 — 누가 · 무엇을 · 언제까지</li>
+    </ol>
+  </div>
+</section>
+
+<hr class="border-ink-300 max-w-5xl mx-auto">
+
+<!-- =================================================== -->
+<!-- [2] 한눈에 보기 (대시보드) -->
+<!-- =================================================== -->
+<section class="max-w-5xl mx-auto px-6 py-12">
+  <div class="section-label">01 · 한눈에 보기</div>
+  <h2 class="text-2xl font-bold ink-900 mb-2">채무대응팀, 지금 어떻게 돌아가고 있나</h2>
+  <p class="text-sm ink-500 mb-8">분석 기준: 카카오톡 상담방 611건 전수 분석 (대다수 2025-07 ~ 2026-05 범위)</p>
+
+  <!-- 핵심 지표 -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+    <div class="card p-5">
+      <div class="text-xs ink-500 mb-1">분석 카톡방</div>
+      <div class="text-3xl font-bold text-accent">611<span class="text-base ink-500 font-normal ml-1">건</span></div>
+      <div class="text-xs ink-500 mt-2">의뢰인 1명 = 1방</div>
+    </div>
+    <div class="card p-5">
+      <div class="text-xs ink-500 mb-1">사건당 평균 메시지</div>
+      <div class="text-3xl font-bold text-accent">100~300<span class="text-base ink-500 font-normal ml-1">건</span></div>
+      <div class="text-xs ink-500 mt-2">의뢰~종결 누적</div>
+    </div>
+    <div class="card p-5">
+      <div class="text-xs ink-500 mb-1">의뢰~심판 평균</div>
+      <div class="text-3xl font-bold text-accent">3<span class="text-base ink-500 font-normal ml-1">~4개월</span></div>
+      <div class="text-xs ink-500 mt-2">법원 처리 2~3개월 포함</div>
+    </div>
+    <div class="card p-5">
+      <div class="text-xs ink-500 mb-1">매니저 1인당</div>
+      <div class="text-3xl font-bold text-accent">동시<span class="text-base ink-500 font-normal ml-1"> 다수 건</span></div>
+      <div class="text-xs ink-500 mt-2">단계 병렬 진행</div>
+    </div>
+  </div>
+
+  <!-- 사건 유형 분포 -->
+  <div class="grid grid-cols-1 md:grid-cols-5 gap-6 items-center">
+    <div class="md:col-span-2">
+      <div class="chart-wrap">
+        <canvas id="caseTypeChart"></canvas>
+      </div>
+    </div>
+    <div class="md:col-span-3">
+      <h3 class="font-semibold ink-900 mb-3">사건 유형 분포</h3>
+      <p class="text-sm ink-700 mb-4 leading-relaxed">
+        <span class="font-semibold">한정승인 + 상속포기 혼합</span>이 가장 흔합니다.
+        1순위 자녀 중 한 명이 한정승인, 나머지는 상속포기로 가는 표준 패턴입니다.
+      </p>
+      <ul class="text-sm ink-700 space-y-2">
+        <li class="flex items-center gap-3">
+          <span class="inline-block w-3 h-3 rounded-sm" style="background:#1e3a5f"></span>
+          한정승인 + 상속포기 혼합 <span class="ink-500 ml-auto">~37%</span>
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="inline-block w-3 h-3 rounded-sm" style="background:#475569"></span>
+          한정승인 단독 <span class="ink-500 ml-auto">~25%</span>
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="inline-block w-3 h-3 rounded-sm" style="background:#64748b"></span>
+          상속포기 단독 <span class="ink-500 ml-auto">~19%</span>
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="inline-block w-3 h-3 rounded-sm" style="background:#94a3b8"></span>
+          해외거주자 케이스 <span class="ink-500 ml-auto">~10%</span>
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="inline-block w-3 h-3 rounded-sm" style="background:#cbd5e1"></span>
+          특별한정승인 (3개월 도과) <span class="ink-500 ml-auto">~9%</span>
+        </li>
+      </ul>
+      <p class="text-xs ink-500 mt-3">* 그룹별 분석 합산 기준. 한 케이스가 복수 유형에 속하기도 함(예: 해외+혼합).</p>
+    </div>
+  </div>
+</section>
+
+<hr class="border-ink-300 max-w-5xl mx-auto">
+
+<!-- =================================================== -->
+<!-- [3] 사건 유형별 흐름 -->
+<!-- =================================================== -->
+<section class="max-w-5xl mx-auto px-6 py-12">
+  <div class="section-label">02 · 사건 유형별 흐름</div>
+  <h2 class="text-2xl font-bold ink-900 mb-2">유형마다 진행 방식이 다릅니다</h2>
+  <p class="text-sm ink-500 mb-8">
+    카드를 클릭하면 흐름이 펼쳐집니다.
+  </p>
+
+  <div class="flex flex-wrap gap-2 mb-6 no-print">
+    <button class="tab-btn active" data-tab="t-mixed">한정승인+상속포기 혼합</button>
+    <button class="tab-btn" data-tab="t-han">한정승인 단독</button>
+    <button class="tab-btn" data-tab="t-po">상속포기 단독</button>
+    <button class="tab-btn" data-tab="t-tukbyul">특별한정승인</button>
+    <button class="tab-btn" data-tab="t-overseas">해외거주자</button>
+  </div>
+
+  <!-- 혼합 -->
+  <div id="t-mixed" class="tab-panel active card p-6">
+    <div class="flex items-start justify-between mb-3">
+      <div>
+        <h3 class="text-lg font-semibold ink-900">한정승인 + 상속포기 혼합</h3>
+        <p class="text-sm ink-500">가장 흔한 패턴 · 의뢰 빈도 약 37%</p>
+      </div>
+      <span class="badge badge-ghost">평균 3~4개월</span>
+    </div>
+    <div class="mermaid-wrap mb-4">
+<pre class="mermaid">
+flowchart LR
+  A[의뢰접수] --> B[결제]
+  B --> C[1순위 자녀 1명<br/>한정승인]
+  B --> D[나머지 가족<br/>상속포기]
+  C --> E[안심상속 조회<br/>3주 대기]
+  D --> F[법원접수]
+  E --> G[추가 재산서류]
+  F --> H[심판 결정]
+  G --> H
+  H --> I[청산팀 검토]
+  I --> J[채권자 통지 또는 청산]
+  J --> K[종결]
+</pre>
+    </div>
+    <div class="text-sm ink-700">
+      <strong class="text-accent">특이사항</strong> · 한정승인 1인은 재산조회·재산목록 작성·심판 후 청산 검토까지 풀 코스. 상속포기 N명은 비교적 단순 (재산조회 X, 청산 X).
+      가족 단위 안내 채널이 1개여서 매니저는 한정승인 트랙과 상속포기 트랙을 동시 관리.
+    </div>
+  </div>
+
+  <!-- 한정 단독 -->
+  <div id="t-han" class="tab-panel card p-6">
+    <div class="flex items-start justify-between mb-3">
+      <div>
+        <h3 class="text-lg font-semibold ink-900">한정승인 단독</h3>
+        <p class="text-sm ink-500">의뢰 빈도 약 25%</p>
+      </div>
+      <span class="badge badge-ghost">평균 3~4개월</span>
+    </div>
+    <div class="mermaid-wrap mb-4">
+<pre class="mermaid">
+flowchart LR
+  A[의뢰접수] --> B[결제]
+  B --> C[인적서류 + 안심상속]
+  C --> D[법원접수]
+  D --> E[인증번호 회신]
+  E --> F[추가서류 안내]
+  F --> G[재산목록 검토]
+  G --> H[심판]
+  H --> I[청산팀 인계]
+</pre>
+    </div>
+    <div class="text-sm ink-700">
+      <strong class="text-accent">특이사항</strong> · 재산조회 결과 우편 회수(개별 14개 기관) + 추가서류 수합 단계가 가장 시간 소요. 의뢰인이 PC에서 직접 출력해야 하는 항목 존재.
+    </div>
+  </div>
+
+  <!-- 상속포기 단독 -->
+  <div id="t-po" class="tab-panel card p-6">
+    <div class="flex items-start justify-between mb-3">
+      <div>
+        <h3 class="text-lg font-semibold ink-900">상속포기 단독</h3>
+        <p class="text-sm ink-500">의뢰 빈도 약 19%</p>
+      </div>
+      <span class="badge badge-ghost">평균 2~3개월</span>
+    </div>
+    <div class="mermaid-wrap mb-4">
+<pre class="mermaid">
+flowchart LR
+  A[의뢰접수] --> B[결제]
+  B --> C[인적서류]
+  C --> D[법원접수]
+  D --> E[심판]
+  E --> F[종결]
+</pre>
+    </div>
+    <div class="text-sm ink-700">
+      <strong class="text-accent">특이사항</strong> · 재산조회·재산목록·청산 절차가 없어 흐름이 비교적 단순. 다만 후순위 다수 의뢰(예: 11명, 17명, 20명) 시 위임장 회수가 병목.
+    </div>
+  </div>
+
+  <!-- 특별한정 -->
+  <div id="t-tukbyul" class="tab-panel card p-6">
+    <div class="flex items-start justify-between mb-3">
+      <div>
+        <h3 class="text-lg font-semibold ink-900">특별한정승인 (3개월 도과)</h3>
+        <p class="text-sm ink-500">의뢰 빈도 약 9%</p>
+      </div>
+      <span class="badge badge-ghost">평균 3~5개월</span>
+    </div>
+    <div class="mermaid-wrap mb-4">
+<pre class="mermaid">
+flowchart LR
+  A[의뢰접수] --> B[결제]
+  B --> C[채무 인지시점<br/>입증자료 확보]
+  C --> D[인적서류 + 재산조회]
+  D --> E[법원접수]
+  E --> F[보정명령 가능성<br/>인지 시점 검증]
+  F --> G[심판 인용]
+  G --> H[청산팀 인계]
+</pre>
+    </div>
+    <div class="text-sm ink-700">
+      <strong class="text-accent">특이사항</strong> · 채무 인지 시점 입증자료(우편·문자 캡쳐) 확보가 핵심. 시점 자료가 모호하면 변호사 직접 검토 필요.
+    </div>
+  </div>
+
+  <!-- 해외 -->
+  <div id="t-overseas" class="tab-panel card p-6">
+    <div class="flex items-start justify-between mb-3">
+      <div>
+        <h3 class="text-lg font-semibold ink-900">해외거주자</h3>
+        <p class="text-sm ink-500">의뢰 빈도 약 10%</p>
+      </div>
+      <span class="badge badge-ghost">평균 4~6개월</span>
+    </div>
+    <div class="mermaid-wrap mb-4">
+<pre class="mermaid">
+flowchart LR
+  A[의뢰접수] --> B[결제]
+  B --> C{공증 방식 선택}
+  C -->|영사관| D[영사확인]
+  C -->|현지 공증| E[Notary+아포스티유]
+  C -->|법인 대행| F[화상공증 50만원]
+  D --> G[국제우편 회송]
+  E --> G
+  F --> G
+  G --> H[법원접수]
+  H --> I[심판]
+</pre>
+    </div>
+    <div class="text-sm ink-700">
+      <strong class="text-accent">특이사항</strong> · 영사관 예약 어려움, 시차 응대, 국적·비자별 변수 다수. 베트남·필리핀 등은 공증 인프라가 달라 변호사 별도 상담 필요.
+    </div>
+  </div>
+</section>
+
+<hr class="border-ink-300 max-w-5xl mx-auto">
+
+<!-- =================================================== -->
+<!-- [4] 17단계 표준 SOP -->
+<!-- =================================================== -->
+<section class="max-w-5xl mx-auto px-6 py-12">
+  <div class="section-label">03 · 표준 SOP</div>
+  <h2 class="text-2xl font-bold ink-900 mb-2">의뢰부터 종결까지 17단계</h2>
+  <p class="text-sm ink-500 mb-8">단계를 클릭하면 매니저·의뢰인 액션이 펼쳐집니다.</p>
+
+  <div class="timeline">
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+0</span><span class="font-semibold">①</span> 의뢰 접수 (홈페이지 결제)
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-ink-100 text-ink-700 font-medium">전체 공통</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>결제 확인 (자동 알림)</div>
+            <div><strong class="text-accent">의뢰인</strong><br>홈페이지에서 카드/무통장 결제</div>
+          </div>
+          <div class="mt-3 text-xs ink-500">자주 발생 · 카드결제 양식 별도 작성, 페이팔 결제 8% 수수료 안내</div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (보수 기준)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정승인 1인 390,500원 + 상속포기 N인 각 152,500원 (한 사건번호 동시 결제)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 1인 390,500원 (해외 거주 시 632,500원)</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 1인 152,500원, 인원 11명 이상 시 10명+N명 분할 결제</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 1인 467,500원 (해외 거주 시 742,500원) · 채무 인지 시점 입증자료 사전 안내</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 페이팔 결제 시 약 8% 수수료 별도 / 공증대행 의뢰 시 50만원 추가</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+1</span><span class="font-semibold">②</span> 결제 확인 + 첫 안내
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-ink-100 text-ink-700 font-medium">전체 공통</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>결제 확인 메시지 + 서류 안내문 + 좋은 예 사진 송부</div>
+            <div><strong class="text-accent">의뢰인</strong><br>서류 준비 시작</div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (서류 안내 구성)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 망인 3종 + 한정승인자 5종(인감·위임장 포함) + 상속포기자 4종 안내 (안심상속 신청 별도 안내)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 망인 3종 + 상속인 5종 + 안심상속 원스톱 신청 안내 동시 송부</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 망인 3종 + 상속인 4종 (안심상속·재산조회 안내 생략)</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 한정과 동일 구성 + 채무 인지 시점 입증자료(우편·문자 캡쳐) 요청 추가</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 공증 3방식(영사관/현지 공증+아포스티유/법인 화상공증) 안내 + 재외국민등록부등본 안내 추가</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+1~3</span><span class="font-semibold">③</span> 매니저 배정 + PDF 안내문
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-ink-100 text-ink-700 font-medium">전체 공통</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>안내문 PDF + 진행절차/FAQ URL 카톡 발송</div>
+            <div><strong class="text-accent">의뢰인</strong><br>FAQ 확인, 서류 준비</div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (PDF 안내문 구성)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정승인 + 상속포기 통합 안내문 (한 사건번호로 진행 명시)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 한정승인 표준 안내문 + 신문공고·청산 흐름 안내 포함</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 상속포기 단순 흐름 안내문 (재산조회·신문공고·청산 생략)</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 한정 안내문 + 채무 인지 시점 입증자료 별도 PDF 첨부</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 해외거주자 절차 PDF 별도 발송 (공증 3방식·아포스티유 절차·노션 가이드 URL)</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+3~7</span><span class="font-semibold">④</span> 인적서류 안내 (망인·상속인)
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-ink-100 text-ink-700 font-medium">전체 공통</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>망인 3종 + 상속인 5종 안내 (인감·위임장 포함)</div>
+            <div><strong class="text-accent">의뢰인</strong><br>주민센터 방문 발급 (인감은 본인 직접)</div>
+          </div>
+          <div class="mt-3 text-xs ink-500">자주 발생 · 정부24 발급(사용 불가) → 재발급 / "상세" 미발급</div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (서류 구성)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 망인 3종 + 한정승인자(5종, 인감·위임장 포함) + 상속포기자(4종) 동시 회수</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 망인 3종 + 상속인 5종 풀세트 (인감증명서 또는 본인서명사실확인서 + 위임장 첨부서류 필수)</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 망인 3종 + 상속인 4종 (안심상속 신청 불필요, 후순위 다인 시 가계도 작성)</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 한정 동일 + 채무 인지 시점 입증자료(채권자 우편·문자 캡쳐) 별도 회수</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 영사관 사서증서 인증 또는 현지 공증+아포스티유, 재외국민등록부등본, 시민권자는 한국 가족관계증명서 불필요</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+7~14</span><span class="font-semibold">⑤</span> 의뢰인 서류 회수 + 검토
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-ink-100 text-ink-700 font-medium">전체 공통</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>서류 도착 → 검토 → 보완 항목 안내 (반복)</div>
+            <div><strong class="text-accent">의뢰인</strong><br>카톡/이메일/우편으로 서류 송부</div>
+          </div>
+          <div class="mt-3 text-xs ink-500">자주 발생 · 위임장 도장 불일치, 사인 작성, 사진 흐림 → 재발급</div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (검수 포인트)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정승인자 1명 × 상속포기자 N명 위임장 + 인감 매칭 동시 검수 (오류 다중 발생)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 인감-위임장 도장 일치 검수, "법원제출용" 기재 확인, 정부24 발급분은 재발급 요청</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 후순위 다인(11명·17명·20명 등) 시 위임장 회수가 가장 큰 정체 (수감자·미성년자 포함 케이스 분리 접수)</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 인적서류 + 채무 인지 시점 입증자료 모두 검수 (시점 자료 모호 시 변호사 직접 검토)</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 영사확인 도장 또는 아포스티유 확인, 시민권자는 본인서명사실확인서 사용, 위임장 재공증 발생 시 1~2주 추가</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+14</span><span class="font-semibold">⑥</span> 법원 청구서 접수 → 사건번호
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-ink-100 text-ink-700 font-medium">전체 공통</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>법원 접수 + 사건번호 카톡 안내 + 사건검색 URL</div>
+            <div><strong class="text-accent">의뢰인</strong><br>사건검색 사이트 직접 조회 가능</div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (접수 방식)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 동일 망인의 한정승인자·상속포기자 함께 의뢰 시 하나의 사건번호로 처리 (가족관계 소명 사정에 따라 별건 분리도)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 한정승인 청구서 단독 접수, 사건번호 부여 후 안심상속 신청 트리거</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 후순위 다인 케이스는 11명+ 단위로 분리 접수 가능 (수원가정법원 안산지원 등)</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 청구서 + 채무 인지 시점 입증자료 함께 제출, 보정명령 가능성 사전 안내</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 위임장 공증/아포스티유 첨부 후 접수, 영사관 발급 양식 사용 시 한글 병기 확인</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+21</span><span class="font-semibold">⑦</span> 안심상속 결과 도착 + 인증번호 회신
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium">혼합</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">한정</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 font-medium">특별</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">해외</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>인증번호 발송 요청 → 의뢰인 회신 → 14개 기관 조회</div>
+            <div><strong class="text-accent">의뢰인</strong><br>10분 이내 6자리 회신</div>
+          </div>
+          <div class="mt-3 text-xs ink-500">자주 발생 · 신청자가 다른 가족 → 인증번호 수신 지연</div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (재산조회 진행 방식)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정승인자 1명 명의로 안심상속 신청 (상속포기자는 별도 신청 불필요)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 본인 명의 안심상속 신청, 인증번호 10분 유효 (신청 당시 휴대전화로만 발송, 수신번호 지정 불가)</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 해당 없음 (재산조회·인증번호 절차 자체 없음, 바로 ⑫ 보정명령 또는 ⑬ 심판으로 진행)</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 한정과 동일 진행, 단 사망 1년 이상 경과 시 일부 항목 조회 불가 → 추가 서류로 보완</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 한국 위임자(가족) 통해 신청, 한국 휴대전화로 인증번호 수신 → 시차로 인한 10분 만료 빈발</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+24</span><span class="font-semibold">⑧</span> 재산조회 결과 검토 + 추가서류 안내
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium">혼합</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">한정</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 font-medium">특별</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">해외</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>보험증권·국세·지방세·토지·4대보험 등 PDF 안내, 마감 2~3주</div>
+            <div><strong class="text-accent">의뢰인</strong><br>보험사 콜센터·세무서·구청 등 개별 청구</div>
+          </div>
+          <div class="mt-3 text-xs ink-500">자주 발생 · "해당 없음" 항목도 "없다는 증명서" 필요한 점 안내 누락</div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (추가서류 범위)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정승인자만 추가서류 회수 (상속포기자는 본 단계 면제, 단순 대기)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 12종 표준 리스트(보험증권·국세·지방세·토지·4대보험·차량 등) 회수, 마감 2~3주, PC 출력 항목 존재</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 해당 없음</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 한정 동일 + 비상장 주식·본인부담상한액 등 안심상속 누락 항목 별도 우편 회수</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 한국 거주 가족이 보험사·구청 대신 방문 (PC 출력은 한국 측에서 진행)</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+35</span><span class="font-semibold">⑨</span> 추가서류 마감 리마인드
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium">혼합</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">한정</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 font-medium">특별</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">해외</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>마감 7일 전 / 1일 전 리마인드</div>
+            <div><strong class="text-accent">의뢰인</strong><br>준비된 서류 송부 또는 연장 요청</div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (리마인드 강도)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정승인자 1명 대상 리마인드 (상속포기자는 별도 리마인드 없음)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 마감 7일 전·1일 전 2회 리마인드, 미회수 시 사정 청취 후 연장</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 해당 없음</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 채무 인지 시점 자료 보완분도 함께 리마인드 (시점 자료 미비 시 변호사 직접 검토)</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 시차 고려 + 한국 가족 통한 회수 일정 리마인드 (국제우편 배송기간 별도 고려)</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+42</span><span class="font-semibold">⑩</span> 상속재산목록 초안 작성·송부
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium">혼합</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">한정</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 font-medium">특별</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">해외</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>상속재산목록 + 소명자료 + 장례비 영수증 PDF 송부</div>
+            <div><strong class="text-accent">의뢰인</strong><br>검토 → 수정사항 또는 "없다" 회신</div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (재산목록 작성)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정승인자 1명 명의로 작성, 상속포기자는 검토만 (서명·동의 절차 없음)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 적극재산(15종 카탈로그) + 소극재산(10종) + 장례비 영수증 정리, 만원 미만 소액도 기재</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 해당 없음 (상속재산목록 자체 미작성)</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 한정과 동일 + 채무 > 재산 조건 입증을 위한 비교표 별도 첨부</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 영문 항목 병기 가능, 해외 자산은 별도 명시 (한국 내 자산만 청산 대상)</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+50</span><span class="font-semibold">⑪</span> 재산목록 법원 제출
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium">혼합</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">한정</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 font-medium">특별</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">해외</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>법원 제출 + 이메일 주소 수집</div>
+            <div><strong class="text-accent">의뢰인</strong><br>심판문 수신용 이메일 회신</div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (제출 범위)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 재산목록 제출 (한정승인자 트랙만 해당, 상속포기자 트랙은 ⑥ 접수로 절차 완료)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 한정승인 의무 절차, 이메일 수집은 심판문 PDF 발송용</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 해당 없음</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 한정과 동일</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 의뢰인 이메일이 hotmail이면 발송 실패 사례 있음 → gmail 등 우회 권장</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item warn">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+55~</span><span class="font-semibold">⑫</span> 법원 보정명령 대응
+            <span class="badge badge-high ml-2">시점 압박</span>
+            <span class="ml-2 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-ink-100 text-ink-700 font-medium">전체 공통</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>보정명령 전달 + 보완 요청 (법원 기한 통상 20일)</div>
+            <div><strong class="text-accent">의뢰인</strong><br>보완 서류 회수</div>
+          </div>
+          <div class="mt-3 text-xs text-warn">병목 · 법원 기한 vs 의뢰인 응답 지연. 연장 신청 가능하나 누적 부담.</div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (빈출 보정 사유)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정·포기 트랙 동시 보정 가능 (위임장 N건 중 1건만 오류여도 전체 지연)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 재산목록 추가·소명자료 보완·정부24 인감 → 오프라인 재발급</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 인적서류 식별 보완·후순위 가족관계 소명 (제적등본 추가)</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 채무 인지 시점 검증 보정 빈발 (시점 자료 부족 시 인용 불가 위험)</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 위임장 재공증·아포스티유 보완 다발, 보정기한 임박 시 화상공증 50만원으로 단축</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+80</span><span class="font-semibold">⑬</span> 심판 결정 (접수 후 2~3개월)
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-ink-100 text-ink-700 font-medium">전체 공통</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>심판문 이메일 발송 + 신문공고 (한정승인만)</div>
+            <div><strong class="text-accent">의뢰인</strong><br>심판문 수령 확인</div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (심판 후 부수 절차)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정승인자 1명에 대해서만 신문공고 자동 진행, 상속포기자는 심판문 송달로 종결 수순</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 신문공고 자동 진행(민법 1032조, 게재일로부터 2개월 채권신고기간) · 법인 주소로 게재가 기본</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 신문공고 없음, 심판문 송달로 절차 사실상 종결</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 한정과 동일 (인용되면 신문공고 진행)</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 심판문 PDF 이메일 우선, 원본(정본) 우편은 등기 국제발송 가능</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+85</span><span class="font-semibold">⑭</span> 후속절차 안내 (청산팀 인계)
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium">혼합</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">한정</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 font-medium">특별</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">해외</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>청산팀 검토 결과 안내 (청산 필요 vs 채권자 통지)</div>
+            <div><strong class="text-accent">의뢰인</strong><br>채권자 통지 입금 또는 청산팀 채널 이동</div>
+          </div>
+          <div class="mt-3 text-xs ink-500">자주 발생 · 청산팀 채널 이동 안내 누락, 의뢰인 혼선</div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (청산 분기)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정승인자만 청산 검토 대상, 상속포기자는 ⑬ 단계에서 종결</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 장례비 > 상속재산 → 채권자 통지(다수), 장례비 < 상속재산 → 임의청산·파산 인계</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 해당 없음 (채무대응팀 단계에서 ⑬ 심판 송달로 사건 종결, ⑯ 후기로 이동)</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 한정과 동일 흐름</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 청산팀 카톡 채널(http://pf.kakao.com/_pxmybxb/chat) 이동 안내 별도 송부, 채권자 통지는 한국 가족이 입금 진행</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+100</span><span class="font-semibold">⑮</span> 채권자 통지문 발송
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium">혼합</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">한정</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 font-medium">특별</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">해외</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>입금 확인 → 우체국 내용증명 발송 → 스캔본 전달</div>
+            <div><strong class="text-accent">의뢰인</strong><br>채권자 1인당 1만원 입금</div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (통지 비용 구조)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정승인자만 통지 진행, 채권자 1인당 1만원 (상속포기자는 통지 의무 없음)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 채권자 1인당 1만원 우편비, 별도 보수 없음, 본사 통지로 추심회사 전달 누락 빈발</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 해당 없음</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 한정과 동일</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 한국 가족이 입금 진행, 통지문 스캔본은 의뢰인 이메일로 PDF 전달</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">D+115</span><span class="font-semibold">⑯</span> 사건 종결 안내 + 후기
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-ink-100 text-ink-700 font-medium">전체 공통</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>종결 안내 + 후기 작성 링크 + 우수후기 이벤트</div>
+            <div><strong class="text-accent">의뢰인</strong><br>후기 작성 (선택)</div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (종결 시점)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정승인자 청산 종결 후 한 가족 단위로 일괄 안내</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 채권자 통지 또는 청산 완료 후 종결, 후기 작성 + 본인부담상한액 환급금 안내(사후 9월~)</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 심판문 송달 직후 종결, 후기 작성 안내 (청산·통지 단계 없음)</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 한정과 동일</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 시차 응대로 종결 안내 카톡 회신 지연 가능, 후기 작성 링크 영문 안내 옵션</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="timeline-item">
+      <details class="expander card">
+        <summary>
+          <span>
+            <span class="font-mono text-xs ink-500 mr-3">사후</span><span class="font-semibold">⑰</span> 후속 이슈 응대 (1~5년)
+            <span class="ml-3 inline-flex flex-wrap gap-1 align-middle">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-ink-100 text-ink-700 font-medium">전체 공통</span>
+            </span>
+          </span>
+          <span class="caret">▶</span>
+        </summary>
+        <div class="panel text-sm ink-700">
+          <div class="grid grid-cols-2 gap-4 mt-3">
+            <div><strong class="text-accent">매니저</strong><br>채권 양도 통지, 추가 소장, 본인부담상한액 환급금 안내 대응</div>
+            <div><strong class="text-accent">의뢰인</strong><br>우편물 수신 시 카톡 송부</div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-ink-300">
+            <div class="text-xs font-semibold ink-700 mb-2">유형별 특이점 (사후 이슈 강도)</div>
+            <ul class="text-xs ink-600 space-y-1.5">
+              <li><span class="font-medium" style="color:#1d4ed8">혼합:</span> 한정승인자에게 사후 이슈 집중 (상속포기자는 채권 양도 통지·소장 정도)</li>
+              <li><span class="font-medium" style="color:#047857">한정:</span> 본인부담상한액 환급금(9월 이후 확인), 사후 채권 양도, 심판문 재발급 요청 빈발</li>
+              <li><span class="font-medium" style="color:#b45309">포기:</span> 추심 우편·승계집행문 부여 사례 → 별건 수임(승계집행문 부여이의 신청 등)</li>
+              <li><span class="font-medium" style="color:#c2410c">특별:</span> 한정과 동일 + 인용 사유 검증 사후 소송 가능성</li>
+              <li><span class="font-medium" style="color:#7c3aed">해외:</span> 시차로 응대 지연, 심판문 재발급 요청 시 이메일 우선 발송</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+  </div>
+</section>
+
+<hr class="border-ink-300 max-w-5xl mx-auto">
+
+<!-- =================================================== -->
+<!-- [5] 병목 5선 -->
+<!-- =================================================== -->
+<section class="max-w-5xl mx-auto px-6 py-12 page-break">
+  <div class="section-label" style="color: var(--warn)">04 · 병목 진단</div>
+  <h2 class="text-2xl font-bold ink-900 mb-2">사건 흐름이 막히는 지점 5선</h2>
+  <p class="text-sm ink-500 mb-8">
+    611건 카톡방 전수 분석에서 반복적으로 관찰된 절차상의 정체 지점입니다.
+    <span class="text-warn font-semibold">시스템·절차의 관점</span>에서 본 진단입니다.
+  </p>
+
+  <div class="space-y-6">
+
+    <!-- #1 -->
+    <div class="bottleneck-card">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <div class="text-xs ink-500 font-semibold tracking-wider">병목 #1</div>
+          <h3 class="text-xl font-bold ink-900 mt-1">의뢰인 서류 회수 지연</h3>
+        </div>
+        <span class="badge badge-high">빈도 최상</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mt-3">
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">데이터</div>
+          <div class="ink-700">서류 안내 후 평균 회수까지 <span class="font-semibold">14일</span>, 30일 초과 빈번. 60일+ 케이스도 발생 (서류 2달 이상 지연 경고 메시지 존재).</div>
+        </div>
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">영향</div>
+          <div class="ink-700">법원 접수가 밀려 전체 일정이 한 달 단위로 지연. 매니저 반복 리마인드 부담.</div>
+        </div>
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">발견 근거</div>
+          <div class="ink-700">전 그룹에서 다회 리마인드 후 회수된 사례 다수. "서류 2달 이상 지연 시 각하" 경고 메시지가 표준화될 만큼 빈발 (전 그룹에서 관찰).</div>
+        </div>
+      </div>
+
+      <details class="mt-4 expander">
+        <summary class="cursor-pointer text-sm font-medium ink-700 hover:text-accent">
+          상세 보기
+        </summary>
+        <div class="panel mt-4 pt-4 border-t border-ink-300 space-y-4 text-sm">
+
+          <div>
+            <div class="font-semibold mb-2">데이터 근거</div>
+            <ul class="space-y-1 ink-700 list-disc pl-5">
+              <li>표준화된 리마인드 멘트 3종 존재 — D+7 서류 미비 리마인드(Tier 1), D+60 "서류 2달 이상 지연 시 각하" 경고(Tier 2). 표준 멘트화될 만큼 빈발 (스케줄러 3-2/3-3).</li>
+              <li>전 그룹(1~12) 모두 "리마인드차 연락드립니다" 멘트 반복 관찰.</li>
+              <li>의뢰 직후 안내 → 첫 회신까지 평균 7~14일, 30일 초과 케이스 빈발.</li>
+              <li>서류 8종(망인 3종 + 상속인 5종) 중 인감·위임장 단계에서 가장 자주 정체.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">실제 사례 (인물명 마스킹)</div>
+            <div class="bg-ink-50 p-3 rounded text-xs ink-700 italic space-y-2">
+              <div>"요청 드렸던 서류 오늘 중으로 전달 가능하실까요? 만약 오늘 중으로 전달이 어려우신 경우 언제까지 전달이 가능하신지 확인하시어 회신 주세요." — D+7 리마인드 표준 멘트 (출처: 스케줄러 3-2)</div>
+              <div>"현재 서류 제출이 2달 이상 지연되고 있어서… 서류 제출이 계속해서 지연되게 되면, 법원에서는 해당 사건 '각하' 처리를 해버릴 수 있고…" — D+60 경고 멘트 (출처: 스케줄러 3-3)</div>
+              <div>전 그룹에서 "도장 다시 받기·인감 재발급·사인 정자 재작성" 보완 사이클 누적 관찰 (출처: 그룹1~12 v2).</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">영향</div>
+            <ul class="space-y-1 ink-700 list-disc pl-5">
+              <li>의뢰인: 전체 일정 1~2개월 추가 지연. 3개월 기한(통상) 압박 발생.</li>
+              <li>매니저: 한 사건당 리마인드 메시지 3~5회 발송, 동시 다수 사건 관리 시 사각지대 발생.</li>
+              <li>시스템: 60일+ 사건 추적용 별도 가이드 없음 → 개별 매니저 기억에 의존.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">회의 토론 포인트 (현업에 질문)</div>
+            <ol class="space-y-1 ink-700 list-decimal pl-5">
+              <li>"현재 D+7 리마인드는 자동인가 수동인가? 발송 누락이 종종 있는가?"</li>
+              <li>"D+14·D+30 시점 리마인드가 추가되면 응답률이 올라갈 것 같은가?"</li>
+              <li>"30일 초과 사건이 한 달에 몇 건 정도 있는가?"</li>
+              <li>"미회신 의뢰인 중 '단순 지연'과 '의지 부재'를 구분할 신호가 있는가?"</li>
+              <li>"60일 경고 멘트 발송 후 실제로 회수까지 평균 며칠?"</li>
+            </ol>
+          </div>
+
+        </div>
+      </details>
+    </div>
+
+    <!-- #2 -->
+    <div class="bottleneck-card">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <div class="text-xs ink-500 font-semibold tracking-wider">병목 #2</div>
+          <h3 class="text-xl font-bold ink-900 mt-1">보정명령 대응 시점 압박</h3>
+        </div>
+        <span class="badge badge-high">기한 리스크</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mt-3">
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">데이터</div>
+          <div class="ink-700">법원 보정기한은 통상 <span class="font-semibold">20일</span>. 의뢰인이 보완 서류 회수하는 데 1~2주 소요.</div>
+        </div>
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">영향</div>
+          <div class="ink-700">기한 임박 시 매니저 야간 응대 발생. 연장 신청 반복 시 법원 인상에도 영향.</div>
+        </div>
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">발견 근거</div>
+          <div class="ink-700">"보정기한 연장 신청 안내" 표준 메시지 존재. 즉시항고+추완항소 동시 진행 등 기한 임박 케이스 다수.</div>
+        </div>
+      </div>
+
+      <details class="mt-4 expander">
+        <summary class="cursor-pointer text-sm font-medium ink-700 hover:text-accent">
+          상세 보기
+        </summary>
+        <div class="panel mt-4 pt-4 border-t border-ink-300 space-y-4 text-sm">
+
+          <div>
+            <div class="font-semibold mb-2">데이터 근거</div>
+            <ul class="space-y-1 ink-700 list-disc pl-5">
+              <li>"보정명령 전달"(Tier 2) + "보정기한 연장 신청 안내"(Tier 2) 표준 멘트 2종 존재 (스케줄러 8-1·8-2).</li>
+              <li>20개 그룹 v2 분석 결과, 보정명령 사례 다수 발견. 그룹6에서는 "2025-07 상속포기 청구 → 보정명령 송달 누락 → 청구 각하" 사고 기록.</li>
+              <li>대표 보정 사유 패턴: ① 인적서류 식별 보완 ② 재산목록 추가 ③ 정부24 인감증명서 → 오프라인 재발급.</li>
+              <li>그룹6 사례: "재산목록 없이는 심판이 나오지 않을 것이기 때문에, 법원의 보정명령을 통해 재산조회를 진행하셔야 하겠습니다" — 협조 불가 시 보정명령 의도적 활용 사례.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">실제 사례 (인물명 마스킹)</div>
+            <div class="bg-ink-50 p-3 rounded text-xs ink-700 italic space-y-2">
+              <div>"법원의 보정명령이 나와 전달 드립니다. {보정 사유}. 보정기한은 {YYYY-MM-DD}까지이므로 {보완 항목}을 {YYYY-MM-DD}까지 전달해주시기 바랍니다. 기한 어려우신 경우 매니저에게 말씀해주시면 보정기한 연장 신청 가능합니다." — 표준 멘트 (출처: 스케줄러 8-1)</div>
+              <div>"정부24에서 발급되는 인감증명서는, 법원 또는 금융기관 제출용으로는 사용할 수 없게 되어 있기 때문에 보정명령이 나오는 경우가 있으며 보정명령이 나오면 오프라인으로 발급" — 그룹6 사례</div>
+              <div>"너무 조급해하지 않으셔도 됩니다" — 의뢰인 마음 안정시키기 멘트 (출처: 그룹6 매니저 응대 사례)</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">영향</div>
+            <ul class="space-y-1 ink-700 list-disc pl-5">
+              <li>의뢰인: 보정명령 받으면 심리적 압박 발생. "조급해하지 마세요" 안정 멘트 필요할 정도.</li>
+              <li>매니저: 보정기한 임박 시 야간 응대 발생, 의뢰인 회신 대기 + 법원 기한 사이 협상 부담.</li>
+              <li>법원: 연장 신청 반복 시 사건 처리 지연. 송달 누락 시 각하 위험 실재.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">회의 토론 포인트 (현업에 질문)</div>
+            <ol class="space-y-1 ink-700 list-decimal pl-5">
+              <li>"최근 1년간 보정명령 받은 사건 중 빈출 사유 Top 3는?"</li>
+              <li>"의뢰 시점에서 빈출 보정 사유를 사전 체크하면 보정명령 자체가 줄어들 것 같은가?"</li>
+              <li>"법원 보정기한 연장 신청은 누가 결정하는가? 의뢰인이 요청하면 무조건 진행하는가?"</li>
+              <li>"정부24 인감 → 오프라인 재발급으로 인한 보정명령은 의뢰 초기 안내로 예방 가능한가?"</li>
+              <li>"한 매니저당 동시 진행 중인 보정 사건이 평균 몇 건?"</li>
+            </ol>
+          </div>
+
+        </div>
+      </details>
+    </div>
+
+    <!-- #3 -->
+    <div class="bottleneck-card">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <div class="text-xs ink-500 font-semibold tracking-wider">병목 #3</div>
+          <h3 class="text-xl font-bold ink-900 mt-1">인감·위임장 반복 보완</h3>
+        </div>
+        <span class="badge badge-high">반복 발생</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mt-3">
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">데이터</div>
+          <div class="ink-700">
+            <ul class="list-disc pl-4 space-y-1">
+              <li>정부24 발급 (사용 불가) → 재발급</li>
+              <li>도장 불일치 → 다시 받기</li>
+              <li>사인 작성 → 정자 재작성</li>
+              <li>사진 화질 불량 → 재촬영</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">영향</div>
+          <div class="ink-700">의뢰인 추가 방문(주민센터) 1~2회. 사이클당 3~7일 지연.</div>
+        </div>
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">발견 근거</div>
+          <div class="ink-700">"위임장 작성 오류 보정"이 표준 분기 가이드로 정리될 만큼 빈발. 전 그룹에서 반복 관찰 (정부24 발급 → 재발급 안내가 표준 멘트화).</div>
+        </div>
+      </div>
+
+      <details class="mt-4 expander">
+        <summary class="cursor-pointer text-sm font-medium ink-700 hover:text-accent">
+          상세 보기
+        </summary>
+        <div class="panel mt-4 pt-4 border-t border-ink-300 space-y-4 text-sm">
+
+          <div>
+            <div class="font-semibold mb-2">데이터 근거</div>
+            <ul class="space-y-1 ink-700 list-disc pl-5">
+              <li>회색지대 분기가이드 시나리오 15 "위임장 작성 오류 보정"이 별도 시나리오로 분리될 만큼 빈발. 5개 분기 답변 패턴 정리됨.</li>
+              <li>대표 오류 5종: ① 위임장에 사인했는데 인감증명서 보냄 ② 위임장 도장 ≠ 인감증명서 도장 ③ 피상속인 정보 누락 ④ "한도승인" 등 단순 오기 ⑤ 본인서명사실확인서 발급자가 위임장에 인감 찍음.</li>
+              <li>정부24 발급 인감 → 법원/금융기관 제출 불가 → 오프라인 재발급 안내가 표준화될 만큼 빈발 (그룹6 사례).</li>
+              <li>미성년자 케이스: 부모(법정대리인) 양쪽 모두 위임장에 인감 날인 + 양쪽 인감증명서 추가 필요 → 누락 시 보정 (회색지대 시나리오 6).</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">실제 사례 (인물명 마스킹)</div>
+            <div class="bg-ink-50 p-3 rounded text-xs ink-700 italic space-y-2">
+              <div>"위임장에 인감도장 날인하여 재전송하시거나, 본인서명사실확인서를 발급받아 정자 서명으로 재작성하시면 됩니다." — 위임장+인감 불일치 표준 응대 (출처: 회색지대 15)</div>
+              <div>"본인서명사실확인서 발급자는 위임장에 인감 X, 정자 서명만 사용하시면 됩니다(이름을 두 번 쓴다고 생각). 재작성 부탁드립니다." — 인감/사인 혼동 케이스 (출처: 회색지대 15)</div>
+              <div>"정부24에서 발급되는 인감증명서는, 법원 또는 금융기관 제출용으로는 사용할 수 없게 되어 있기 때문에 보정명령이 나오는 경우가 있으며" — 정부24 인감 불가 안내 (출처: 그룹6)</div>
+              <div>"인감증명서 또는 본인서명사실확인서 — 반드시 본인 직접 발급 / 행정복지센터 방문하여 발급(온라인 발급 X)" — 의뢰 직후 안내문 표준 (출처: 스케줄러 1-3)</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">영향</div>
+            <ul class="space-y-1 ink-700 list-disc pl-5">
+              <li>의뢰인: 사이클당 3~7일 추가 + 행정복지센터 재방문 1~2회. 고령 의뢰인·해외 거주자에게 부담 큼.</li>
+              <li>매니저: 사진 검수 → 오류 확인 → 재안내 → 재수령 검수 반복 사이클. 한 사건당 보완 응대 평균 2~4회.</li>
+              <li>법원: 위임장 보정 발생 시 보정명령 추가 발송 → 법원 처리 일정 지연.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">회의 토론 포인트 (현업에 질문)</div>
+            <ol class="space-y-1 ink-700 list-decimal pl-5">
+              <li>"의뢰 직후 사진 검수(인감·위임장)를 D+3 표준 절차로 만들면 사이클이 줄까?"</li>
+              <li>"가장 자주 발생하는 오류 Top 3는? (정부24 / 도장 불일치 / 사인 작성?)"</li>
+              <li>"미성년·수감자·해외거주자 위임장 빈도는 한 달에 몇 건?"</li>
+              <li>"위임장 작성 가이드 영상(1분)이 만들어지면 매니저 사진 검수 부담이 줄어들까?"</li>
+              <li>"본인서명사실확인서 활용 비율은? 인감 vs 본인서명 안내 통일되어 있는가?"</li>
+            </ol>
+          </div>
+
+        </div>
+      </details>
+    </div>
+
+    <!-- #4 -->
+    <div class="bottleneck-card">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <div class="text-xs ink-500 font-semibold tracking-wider">병목 #4</div>
+          <h3 class="text-xl font-bold ink-900 mt-1">안심상속 결과 대기 (3주)</h3>
+        </div>
+        <span class="badge badge-mid">구조적</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mt-3">
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">데이터</div>
+          <div class="ink-700">안심상속 신청 후 결과 통보까지 <span class="font-semibold">약 3주</span> (정부 시스템).</div>
+        </div>
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">영향</div>
+          <div class="ink-700">한정승인 케이스에서 다음 단계(재산목록 작성)로 못 넘어감. 그 사이 의뢰인-매니저 진척 체감 없음.</div>
+        </div>
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">발견 근거</div>
+          <div class="ink-700">SOP 7단계 명시. 한정승인 단독 케이스에서 흐름 정체의 주 원인.</div>
+        </div>
+      </div>
+
+      <details class="mt-4 expander">
+        <summary class="cursor-pointer text-sm font-medium ink-700 hover:text-accent">
+          상세 보기
+        </summary>
+        <div class="panel mt-4 pt-4 border-t border-ink-300 space-y-4 text-sm">
+
+          <div>
+            <div class="font-semibold mb-2">데이터 근거</div>
+            <ul class="space-y-1 ink-700 list-disc pl-5">
+              <li>스케줄러 5-1 트리거: "한정승인 사건 + 안심상속 접수 완료 + 3주 경과" → 인증번호 발송 요청.</li>
+              <li>안심상속 미포함 항목 다수: ① 비상장 주식(그룹1 사례) ② 일부 보험증권 ③ 주식내역서(우편 별도 수령 필요).</li>
+              <li>안심상속 인증번호 10분 유효, 신청 당시 기재 휴대전화로만 발송(수신번호 지정 불가) → 신청자 ≠ 응대자 케이스에서 추가 지연 빈발 (스케줄러 5-3).</li>
+              <li>안심상속 미신청 케이스(1년 도과 등)에 대한 표준 분기 가이드는 미정비.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">실제 사례 (인물명 마스킹)</div>
+            <div class="bg-ink-50 p-3 rounded text-xs ink-700 italic space-y-2">
+              <div>"안심상속에는 주식내역은 나타나지 않음. 우편 받으신 주식 내역서 별도 전달 요청." — 그룹1 비상장 주식 케이스 (출처: 그룹1 v2)</div>
+              <div>"인증번호는 안심상속조회 신청 시 작성한 신청인 휴대전화로 발송되오며, 10분 이내로 회신 가능하실 때 다시 말씀 주시길 바랍니다." — 인증번호 만료 안내 (출처: 스케줄러 5-3)</div>
+              <div>"한정승인 후 신문공고 2개월 기간 중 주식 처분 + 대출 상환 진행 가능 여부" — 한정승인 후 대규모 재산 처리 케이스 (출처: 그룹1, 약 5억 규모)</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">영향</div>
+            <ul class="space-y-1 ink-700 list-disc pl-5">
+              <li>의뢰인: 3주간 진척 체감 없음 → "어떻게 되고 있나요?" 문의 발생.</li>
+              <li>매니저: 대기 중 의뢰인 안심 응대 부담. 인증번호 10분 유효라 의뢰인 대기 시점 맞추기 어려움.</li>
+              <li>시스템: 한정승인 사건 일정 전체가 안심상속 결과에 묶임 → 다른 단계 병렬 진행 안 됨.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">회의 토론 포인트 (현업에 질문)</div>
+            <ol class="space-y-1 ink-700 list-decimal pl-5">
+              <li>"3주 대기 동안 인적서류·인감 검수 등 다른 단계가 병렬로 충분히 진행되는가?"</li>
+              <li>"안심상속 미포함 항목(비상장 주식·일부 보험)을 의뢰 초기에 별도 안내하면 후속 누락이 줄까?"</li>
+              <li>"안심상속 신청 1년 도과 케이스가 한 달에 몇 건 정도 있는가?"</li>
+              <li>"의뢰인이 신청자 ≠ 응대자인 경우 인증번호 10분 유효 응대 방식이 잘 작동하는가?"</li>
+              <li>"D+7·D+14 자동 진척 알림을 보내면 '어떻게 되고 있나요?' 문의가 줄어들까?"</li>
+            </ol>
+          </div>
+
+        </div>
+      </details>
+    </div>
+
+    <!-- #5 -->
+    <div class="bottleneck-card">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <div class="text-xs ink-500 font-semibold tracking-wider">병목 #5</div>
+          <h3 class="text-xl font-bold ink-900 mt-1">해외거주자 공증·아포스티유</h3>
+        </div>
+        <span class="badge badge-high">변수 많음</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mt-3">
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">데이터</div>
+          <div class="ink-700">
+            <ul class="list-disc pl-4 space-y-1">
+              <li>영사관 예약 1~2주 소요</li>
+              <li>아포스티유 처리 1~2주</li>
+              <li>국제우편 회송 1~2주</li>
+              <li>시차로 응대 지연</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">영향</div>
+          <div class="ink-700">전체 사건 기간이 1~2개월 이상 추가 소요. 해외 보수 국내 대비 1.6~2.4배 (한정승인 390,500→632,500, 상속포기 152,500→372,500). 공증대행은 별도 50만원.</div>
+        </div>
+        <div>
+          <div class="ink-500 text-xs font-semibold mb-1">발견 근거</div>
+          <div class="ink-700">전 그룹에 걸쳐 미국·캐나다·영국·일본·중국·독일·베트남·헝가리·뉴질랜드·말레이시아 등 다국가 케이스 분포. 위임장 망인 정보 오기로 인한 재공증 사고도 발생 (그룹1 해외 위임장 오기 케이스).</div>
+        </div>
+      </div>
+
+      <details class="mt-4 expander">
+        <summary class="cursor-pointer text-sm font-medium ink-700 hover:text-accent">
+          상세 보기
+        </summary>
+        <div class="panel mt-4 pt-4 border-t border-ink-300 space-y-4 text-sm">
+
+          <div>
+            <div class="font-semibold mb-2">데이터 근거</div>
+            <ul class="space-y-1 ink-700 list-disc pl-5">
+              <li>회색지대 시나리오 1 "한국 거주 vs 해외 거주" 별도 분기 가이드 존재. 5개 답변 분기 패턴(한국+영주권 / 한국+시민권 / 해외+일시 입국 / 해외+불가 / 답변 거부) 정리됨.</li>
+              <li>해외 거주자 3가지 공증 방식: ① 영사관 영사확인(사서증서 인증) ② 현지 공증인 + 아포스티유 ③ 본 법인 공증대행(50만원, 화상공증 포함).</li>
+              <li>국가별 다양성: 그룹1·10·12에서 미국·영국·캐나다·일본·중국·독일·베트남·헝가리·뉴질랜드·말레이시아 사례 관찰.</li>
+              <li>그룹1: 영국 시민권자 매제 케이스 — F.C.O 아포스티유 + e-apostille(전자) 사용 사례.</li>
+              <li>그룹10b: 캐나다 영주권자 단기 입국(1.5일) 케이스 — 영사관 재외국민등록부등본 활용으로 국내 처리 가능 사례.</li>
+              <li>"베트남 거주", "필리핀 거주" 등 영사관·공증인 인프라가 다른 국가는 → 자동 Tier 3 인계(시민권 단정 응답 금지). 회색지대 1.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">실제 사례 (인물명 마스킹)</div>
+            <div class="bg-ink-50 p-3 rounded text-xs ink-700 italic space-y-2">
+              <div>"위임 내용 망인 정보 잘못 기재 시 재공증·아포스티유 필요." — 그룹1 해외 시민권자 케이스 (출처: 그룹1 v2). 위임장 망인 정보 오기 한 줄로 재공증·아포스티유 전체 재발생 사고.</div>
+              <div>"시민권자는 현지 공증인(Notary public) 공증 + 영국외교부(F.C.O) 아포스티유 확인. e-apostille(전자) 가능." — 그룹1 영국 케이스 (출처: 그룹1 v2)</div>
+              <div>"캐나다 영주권자, 한국 1.5일 입국 / 영사관 재외국민 등록 확인 → 망인서류 + 본인 인적서류 + 재외국민등록부등본 + 위임장첨부서류 + 본인서명사실확인서(반드시 본인 직접 발급)" — 그룹10b 캐나다 영주권자 단기 입국 케이스 (출처: 그룹10b v2)</div>
+              <div>"베트남 사망증명원 발급 → 영사확인 → 국내 사망신고 → 한정승인·상속포기" — 그룹10b 베트남 호치민 망인 케이스 (출처: 그룹10b v2)</div>
+              <div>"자녀 한국 국적 말소 안 됐으면 한국 영문 OK. 추후 법원 요청 시 재공증." — 그룹1 영문 이름 처리 (출처: 그룹1 v2)</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">영향</div>
+            <ul class="space-y-1 ink-700 list-disc pl-5">
+              <li>의뢰인: 사건 기간 1~2개월 추가, 보수 1.6~2.4배 (한정승인 390,500→632,500, 상속포기 152,500→372,500). 위임장 오기 시 재공증·아포스티유 전체 재발생.</li>
+              <li>매니저: 시차로 야간·새벽 응대 발생. 국가별 절차 차이로 케이스마다 새로 확인할 사항 많음. 화상공증 시 시간 조율 부담.</li>
+              <li>법원: 망인 정보 오기 위임장은 법원에서 보정명령 발생 가능.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="font-semibold mb-2">회의 토론 포인트 (현업에 질문)</div>
+            <ol class="space-y-1 ink-700 list-decimal pl-5">
+              <li>"위임장 망인 정보 사전 검수(발송 전 체크)를 추가하면 재공증 사고를 막을 수 있을 것 같은가?"</li>
+              <li>"e-apostille 운용 국가(영국 F.C.O 등) 가이드가 있는가? 국가별 표 정리되어 있는가?"</li>
+              <li>"단기 입국(1~2일) 케이스에서 재외국민등록부등본 + 국내 직접 발급 가능성 확인 절차가 표준화되어 있는가?"</li>
+              <li>"베트남·필리핀 등 영사관 인프라가 다른 국가 케이스가 한 달에 몇 건?"</li>
+              <li>"공증대행 50만원 발송 케이스 비율은? 의뢰인이 선택할 때 결정 기준이 명확한가?"</li>
+            </ol>
+          </div>
+
+        </div>
+      </details>
+    </div>
+
+  </div>
+</section>
+
+<hr class="border-ink-300 max-w-5xl mx-auto">
+
+<!-- =================================================== -->
+<!-- [6] 개선안 후보 -->
+<!-- =================================================== -->
+<section class="max-w-5xl mx-auto px-6 py-12">
+  <div class="section-label" style="color: var(--good)">05 · 개선안 후보</div>
+  <h2 class="text-2xl font-bold ink-900 mb-2">병목별 풀어볼 만한 방향</h2>
+  <p class="text-sm ink-500 mb-8">
+    각 병목당 2~3개의 후보. 비용·효과·난이도를 함께 살펴봅니다.
+  </p>
+
+  <!-- 병목 #1 개선안 -->
+  <div class="mb-8">
+    <h3 class="text-base font-bold ink-900 mb-3">#1 의뢰인 서류 회수 지연 → 개선안</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-low">비용 저</span>
+          <span class="text-xs ink-500">난이도 낮음</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">단계별 자동 리마인드</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          D+3 / D+7 / D+14 시점 자동 카톡. 현재 D+7만 표준 메시지 존재 → 시점 다양화.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 회수 평균 14일 → 7~10일</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>D+3 부드러운 안부 멘트(서류 안내 후 첫 알림) — 카톡 트리거 자동화</li>
+                <li>D+7 기존 리마인드 멘트(스케줄러 3-2) 그대로 유지</li>
+                <li>D+14 "10일 이상 회신이 없습니다 — 어떤 부분이 어려우신가요?" 라이트 콜백</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">저 · 채널톡 트리거 + 멘트 추가만</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">회수 평균 14일 → 7~10일. 매니저 수동 리마인드 회수 50% 감소</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">의뢰인 "또 보냈네" 피로감 가능 → D+3 멘트는 부드러운 톤 필수</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / D+3·D+14 멘트 톤 사전 검수</div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-low">비용 저</span>
+          <span class="text-xs ink-500">난이도 낮음</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">의뢰 직후 체크리스트 PDF</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          "8종 서류 한 장 요약" + 발급 채널(주민센터 vs 정부24 vs 법원)을 한눈에. 의뢰인 자가 진척 체크.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 재발급 케이스 감소</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>1page A4 PDF — 망인 3종 + 상속인 5종 = 8종을 발급처별 분류(주민센터·정부24·법원·은행·구청)</li>
+                <li>각 서류 옆 "체크박스 + 발급 시 주의사항" 표시(예: "인감증명서 — 본인 직접·온라인 불가")</li>
+                <li>의뢰 직후 안내문 PDF 첨부에 동봉 + 채널톡 메시지에 다운로드 링크 함께 전송</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">저 · 디자인 1회 작업(반나절~1일)</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">정부24 인감 발급 등 재발급 사이클 30% 감소</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">규정 변경 시 PDF 갱신 필요 — 분기별 점검 일정 필수</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / 어느 매니저가 1차 안 만들지</div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-mid">비용 중</span>
+          <span class="text-xs ink-500">난이도 중</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">서류 진척 대시보드</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          매니저용 사건별 보드(받음/대기/검토 중). 30일 초과 자동 하이라이트.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 매니저 사각지대 제거</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>구글시트 또는 ERP 추가 탭 — 사건별 8종 서류 체크박스 + 마지막 회신 일자</li>
+                <li>D+30 초과 사건 자동 노란색, D+60 초과 자동 빨간색 하이라이트</li>
+                <li>매주 월요일 매니저 미팅 시 "30일+ 사건 목록" 자동 출력</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">중 · 구글시트 양식 설계 + 매니저 입력 습관화 1주~2주</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">60일+ 사건 자동 적발 → 각하 위험 사전 차단</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">매니저 추가 입력 부담 — 기존 시트와 통합되지 않으면 이중 작업</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / 기존 시트 활용 vs 신규 탭</div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- 병목 #2 -->
+  <div class="mb-8">
+    <h3 class="text-base font-bold ink-900 mb-3">#2 보정명령 대응 → 개선안</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-low">비용 저</span>
+          <span class="text-xs ink-500">난이도 낮음</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">자주 발생 보정항목 사전 받기</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          접수 전부터 인적 식별 보정·재산목록 누락 등을 예방 체크. 발생 빈도 높은 보정사유를 표준화.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 보정명령 빈도 자체 감소</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>매니저 접수 전 체크리스트 5종 — 인적 식별·재산목록·인감(정부24 아닌지)·위임장 망인 정보·외국인 영문 표기</li>
+                <li>의뢰인에게 D+7 시점 "법원 보정 자주 발생 항목" 안내 후 사전 보완 요청</li>
+                <li>접수 직전 매니저 최종 점검 — 5종 체크리스트 통과 후 법원 접수</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">저 · 체크리스트 양식 작성(반나절)</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">보정명령 빈도 30~50% 감소</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">접수 일정 약간 지연 가능 — 의뢰인이 "왜 안 접수해?" 문의 가능</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / 빈출 항목 정리는 누가 하나</div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-low">비용 저</span>
+          <span class="text-xs ink-500">난이도 낮음</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">접수 후 D+15 사전 점검</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          심판 진행 중 사건 보정 발생 가능 항목을 매니저가 사전 검토. 의뢰인에게 미리 추가 자료 요청.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 보정명령 기한 압박 완화</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>법원 접수 D+15 시점 매니저 자체 점검 — 보정 가능성 사전 검토</li>
+                <li>의심 사항 발견 시 의뢰인에게 미리 추가 자료(특별한정 인지 시점 입증·재산목록 보강) 요청</li>
+                <li>법원에서 실제 보정명령 도착 시 이미 자료 준비된 상태 → 1~2일 내 대응 가능</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">저 · 매니저 D+15 알림 자동화만</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">보정명령 도착 시 응대 일수 7일 → 2일</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">필요 없는 사건도 점검 → 매니저 일정 부담. 자동 알림 룰 조정 필요</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / 점검 시점(D+15) 검토</div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-mid">비용 중</span>
+          <span class="text-xs ink-500">난이도 중</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">보정사유 패턴 사전</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          최근 1년 보정명령 케이스를 모아 빈출 사유 Top 10 정리. 안내문에 미리 반영.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 의뢰인 사전 인지도 향상</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>최근 1년 카톡방·이메일 검색해서 "보정명령" 키워드 사건 추출 — 50건 내외 예상</li>
+                <li>사유별 분류 — 인적 식별 / 재산목록 누락 / 인감 / 위임장 등 Top 10 정리</li>
+                <li>각 사유별 사전 예방 안내문 작성 → 의뢰 초기·D+7 안내에 반영</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">중 · 1~2주 분석 작업 + 매니저 1~2명 투입</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">의뢰인 사전 인지로 보정명령 30% 감소 + 빈출 사유 Top 10에 대한 사전 대응 가능</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">분석 시간 투입 필요 — 우선순위 다른 일과 충돌 가능</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / 분석 담당자·기한 합의</div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- 병목 #3 -->
+  <div class="mb-8">
+    <h3 class="text-base font-bold ink-900 mb-3">#3 인감·위임장 반복 보완 → 개선안</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-low">비용 저</span>
+          <span class="text-xs ink-500">난이도 낮음</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">의뢰 직후 사진 검수 안내</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          "사진 보내기 전 자가 점검 3가지" 카드 송부 (정부24 X, 도장 일치, 상세 발급).
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 사이클당 3~7일 단축</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>의뢰 직후 안내문에 "사진 보내기 전 자가 점검 3가지" 카드 추가</li>
+                <li>3가지: ① 정부24 발급 아님 ② 위임장 도장 = 인감증명서 도장 ③ "상세" 항목 포함</li>
+                <li>매니저가 사진 받는 즉시 3가지 검수 후 회신 (의뢰인 즉시 알게)</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">저 · 카드 디자인 + 안내문 추가(반나절)</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">사이클당 3~7일 단축 → 사건당 평균 1주 단축</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">의뢰인이 카드 안 읽으면 효과 없음 → 매니저 응대 시 강조 필요</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / 3가지 외 추가 항목 있나</div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-mid">비용 중</span>
+          <span class="text-xs ink-500">난이도 중</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">의뢰인 가이드 영상 (1분)</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          위임장 작성 + 인감 vs 본인서명사실확인서 차이를 영상으로. 노션 가이드 보완.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 텍스트 가이드 미독 의뢰인도 흡수</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>1분 영상 콘텐츠 — 위임장 작성 실제 예시 + 인감/본인서명 차이</li>
+                <li>회색지대 시나리오 15의 5가지 오류 패턴을 영상으로 시각화</li>
+                <li>유튜브·노션 임베드 + 카톡 첫 안내 시 링크 첨부</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">중 · 영상 제작 외주 또는 내부 촬영(~50만원 또는 1~2일)</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">텍스트 가이드 미독 의뢰인 흡수 + 고령 의뢰인에게 효과적</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">법규 변경 시 영상 재촬영 필요 — 1년 1회 점검 필수</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / 제작 방식(외주 vs 내부)</div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-low">비용 저</span>
+          <span class="text-xs ink-500">난이도 낮음</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">위임장 양식 인쇄용 PDF 동봉</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          "이대로 출력해서 채워 쓰세요" 양식 PDF. 백지에 자필 작성 시 발생하는 오기 줄임.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · "한도승인" 같은 오기 발생률 감소</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>위임장 양식 PDF — "위임자(인적사항·서명·인감 위치)" + "수임자 ○○○ 변호사" + "피상속인 망 ○○○" 표기 칸이 명확하게 분리</li>
+                <li>의뢰 직후 안내 PDF에 동봉 + 노션 가이드와 양방향 연결</li>
+                <li>해외거주자용 영문/한글 병기 버전 별도 제작</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">저 · 디자인 1회 작업(반나절)</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">"한도승인" 오기·피상속인 누락 등 단순 오기 50% 감소</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">출력 환경(프린터 없음·해외 거주) 의뢰인에게는 무효 → 디지털 작성 옵션 병행 필요</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / 영문 병기 버전 우선순위</div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- 병목 #4 -->
+  <div class="mb-8">
+    <h3 class="text-base font-bold ink-900 mb-3">#4 안심상속 대기 (3주) → 개선안</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-low">비용 저</span>
+          <span class="text-xs ink-500">난이도 낮음</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">인적서류 병렬 진행</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          안심상속 대기 3주 동안 상속인 8종 서류를 병렬로 수집. "기다리는 동안 할 일" 안내.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 인지 정체감 해소</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>안심상속 신청 직후 "기다리는 동안 할 일" 카드 발송 — 인적서류 8종 + 인감 + 위임장 + 장례비 영수증</li>
+                <li>매니저 사건 추적 시트에 "병렬 진행 중" 상태 추가 — 3주 대기 ≠ 정체</li>
+                <li>D+7·D+14 시점 진척 점검 + 추가 안내</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">저 · 안내 카드 + 매니저 절차 변경</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">사건 평균 일정 1~2주 단축 + 의뢰인 정체감 해소</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">의뢰인이 8종을 한꺼번에 안내받고 부담 호소 가능 — 단계별 안내 톤 조정 필요</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / "할 일" 카드 단계 분할 여부</div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-low">비용 저</span>
+          <span class="text-xs ink-500">난이도 낮음</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">D+7·D+14 진척 알림</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          대기 중에도 "현재 7일째, 약 14일 후 결과 예정" 자동 안내. 의뢰인 불안 완화.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 매니저 응대 문의 감소</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>안심상속 신청일 +7일 자동 카톡 — "현재 7일째 진행 중, 약 14일 후 결과 통보 예정"</li>
+                <li>+14일 자동 카톡 — "약 1주 후 결과 통보 예정 — 인증번호 회신 안내 준비"</li>
+                <li>실제 결과 통보 후 인증번호 발송 요청(스케줄러 5-1) 연결</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">저 · 자동화 트리거 + 멘트 2종</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">"어떻게 되고 있나요?" 문의 50% 감소 → 매니저 응대 부담 감소</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">정부 처리 지연 시 안내 시점과 실제 결과 불일치 → 멘트에 "약" 표현 필수</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / 알림 시점 D+7/14 외 D+21도 추가 여부</div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-low">비용 저</span>
+          <span class="text-xs ink-500">난이도 낮음</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">안심상속 미포함 항목 사전 체크</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          주식·일부 보험증권은 안심상속에 표시되지 않음 (비상장 주식·보험 압류 사례 다수). 신청 단계에서 의뢰인에게 "추가 우편물·서류"를 미리 보관 요청.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 재산목록 단계 누락 보완 사이클 감소</div>
+        <div class="mt-1 text-xs ink-500">근거 · 그룹1·9·12 다수 사례</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>안심상속 신청 안내문에 "안심상속에 안 나오는 항목" 박스 추가 — 비상장 주식 / 일부 보험증권 / 망인 명의 우편물</li>
+                <li>의뢰인이 망인 우편물을 "한 박스에 모아두기" 요청 (장기 보관 안내)</li>
+                <li>D+21 결과 도착 시 "안심상속 외 별도 우편물 있나요?" 자동 질의</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">저 · 안내문 추가</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">재산목록 단계에서 "주식 빠뜨림" 보완 사이클 감소</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">의뢰인이 모든 우편을 모아두는 것이 현실적으로 어려울 수 있음 — "중요해 보이는 것만" 톤 조정</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / "주식·보험" 외 추가 누락 항목 있나</div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- 병목 #5 -->
+  <div>
+    <h3 class="text-base font-bold ink-900 mb-3">#5 해외거주자 공증 → 개선안</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-low">비용 저</span>
+          <span class="text-xs ink-500">난이도 낮음</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">위임장 망인 정보 재공증 사고 방지 체크리스트</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          위임장 망인 정보 오기로 재공증·아포스티유 전체 재발생 사고 실재 (해외 위임장 오기 케이스). 발송 전 망인 인적사항·청구인 표기·서명 위치 3종 자가 체크리스트 추가.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 재공증 사고 발생률 감소</div>
+        <div class="mt-1 text-xs ink-500">근거 · 그룹1 해외 시민권자 위임장 오기 사례, 그룹12a 영국 거주 차액 결제 사례</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>발송 전 매니저 검수 체크리스트 5종 — 망인 인적사항 / 청구인 표기 / 서명 위치 / 도장(or 정자 서명) / 영문 표기 일치</li>
+                <li>의뢰인에게 발송 전 검수 요약본(촬영본) 회신 요청 — "이 사진대로 공증받으시면 됩니다"</li>
+                <li>국가별 공증 후 회수까지 일정·비용 표 별도 안내(F.C.O 영국, Notary 미국 등)</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">저 · 체크리스트 양식 + 매니저 절차 추가</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">재공증 사고(공증비 + 아포스티유 + 우편 1~2개월) 사건당 손실 방지</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">매니저 발송 전 추가 검수 시간 — 사건 처리 일정 1~2일 추가</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / 5종 체크 항목 합의</div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-low">비용 저</span>
+          <span class="text-xs ink-500">난이도 낮음</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">e-apostille(전자 아포스티유) 안내 가이드</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          영국 F.C.O. 등 일부 국가는 전자 아포스티유 운용. 종이 우편 회송 1~2주 절감. 해외 케이스 초기 안내에 국가별 가능 여부 표 동봉.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 국제우편 회송 단계 단축</div>
+        <div class="mt-1 text-xs ink-500">근거 · 그룹1 영국 시민권자 매제 케이스</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>해외 케이스 초기 안내 PDF에 "e-apostille 운용 국가별 가능 여부" 표 추가</li>
+                <li>영국 F.C.O e-apostille 우선 활용 — 한국 법원 인정 여부 검토 후 안내</li>
+                <li>e-apostille 불가 국가는 종이 아포스티유 + 국제우편 1~2주 추가 안내</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">저 · 국가별 운용 여부 조사 + 표 작성(1주)</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">e-apostille 가능 국가는 국제우편 1~2주 절감 → 해외 사건 일정 단축</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">한국 법원이 e-apostille 인정 여부 사건별 다를 수 있음 — 사전 확인 절차 필요</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / 표 작성 담당자</div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="improve-card">
+        <div class="flex items-center justify-between mb-2">
+          <span class="badge badge-low">비용 저</span>
+          <span class="text-xs ink-500">난이도 낮음</span>
+        </div>
+        <div class="font-semibold ink-900 mb-2">재외국민등록부등본 활용 안내</div>
+        <div class="text-sm ink-700 leading-relaxed">
+          캐나다 영주권자 단기 입국 사례에서 영사관 재외국민등록부등본 + 국내 직접 발급 가능. 입국·체류 일정에 따라 국내 처리 가능성 사전 진단.
+        </div>
+        <div class="mt-3 text-xs text-good">예상효과 · 일부 케이스 보수 일부 환불·국내 처리 가능</div>
+        <div class="mt-1 text-xs ink-500">근거 · 그룹10b 캐나다 영주권자 케이스</div>
+
+        <details class="mt-3 expander">
+          <summary class="cursor-pointer text-xs font-medium ink-700 hover:text-good">구체 실행안 보기</summary>
+          <div class="panel mt-3 pt-3 border-t border-ink-300 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold mb-1">구체 실행 방안</div>
+              <ol class="space-y-1 ink-700 list-decimal pl-4">
+                <li>해외 거주자 의뢰 직후 "한국 일시 입국 일정 있나요?" 표준 질의 추가</li>
+                <li>입국 가능 시 → 영사관 재외국민등록부등본 + 국내 발급 인적서류로 처리 가능 안내</li>
+                <li>국내 처리 가능 케이스 → 해외 보수에서 일부 환불 또는 국내 보수로 전환</li>
+              </ol>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold mb-1">도입 비용</div>
+                <div class="ink-700">저 · 의뢰 초기 표준 질의 1개 추가</div>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">예상 효과</div>
+                <div class="ink-700">일부 단기 입국 케이스 보수 절감 + 사건 일정 1~2개월 단축</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">도입 리스크</div>
+              <div class="ink-700">일시 입국 일정 지연 시 사건 처리 일정도 지연 — 단기 일정 케이스만 적용</div>
+            </div>
+            <div>
+              <div class="font-semibold mb-1">회의 합의 사항</div>
+              <div class="ink-700">이 안을 채택할 것인가? Yes / No / 보수 환불·전환 정책</div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="border-ink-300 max-w-5xl mx-auto">
+
+<!-- =================================================== -->
+<!-- [7] 논의 안건 + 액션 아이템 -->
+<!-- =================================================== -->
+<section class="max-w-5xl mx-auto px-6 py-12 page-break">
+  <div class="section-label">06 · 회의 결정 사항</div>
+  <h2 class="text-2xl font-bold ink-900 mb-2">논의 안건과 액션 아이템</h2>
+  <p class="text-sm ink-500 mb-8">
+    회의 중 체크하면서 진행. 합의된 사항만 액션 아이템 표에 기록.
+  </p>
+
+  <!-- 논의 안건 체크리스트 -->
+  <div class="card p-6 mb-8 bottleneck-checklist">
+    <h3 class="font-semibold ink-900 mb-4">논의 안건 (회의 중 체크)</h3>
+    <ul class="space-y-3 text-sm ink-700">
+      <li class="flex items-start gap-3">
+        <input type="checkbox" class="mt-1 w-4 h-4 accent-slate-700">
+        <div>
+          <span class="font-medium">#1 의뢰인 서류 회수 지연</span>
+          <span class="ink-500 ml-2">→ 어떤 개선안을 택할 것인가?</span>
+        </div>
+      </li>
+      <li class="flex items-start gap-3">
+        <input type="checkbox" class="mt-1 w-4 h-4 accent-slate-700">
+        <div>
+          <span class="font-medium">#2 보정명령 대응 시점 압박</span>
+          <span class="ink-500 ml-2">→ 사전 점검 도입 여부</span>
+        </div>
+      </li>
+      <li class="flex items-start gap-3">
+        <input type="checkbox" class="mt-1 w-4 h-4 accent-slate-700">
+        <div>
+          <span class="font-medium">#3 인감·위임장 반복 보완</span>
+          <span class="ink-500 ml-2">→ 가이드 영상 제작 여부</span>
+        </div>
+      </li>
+      <li class="flex items-start gap-3">
+        <input type="checkbox" class="mt-1 w-4 h-4 accent-slate-700">
+        <div>
+          <span class="font-medium">#4 안심상속 대기</span>
+          <span class="ink-500 ml-2">→ 인적서류 병렬 진행 + 대기 중 진척 알림으로 정체감 해소</span>
+        </div>
+      </li>
+      <li class="flex items-start gap-3">
+        <input type="checkbox" class="mt-1 w-4 h-4 accent-slate-700">
+        <div>
+          <span class="font-medium">#5 해외거주자 공증</span>
+          <span class="ink-500 ml-2">→ 위임장 망인 정보 재공증 사고 방지 체크리스트 + e-apostille 가이드</span>
+        </div>
+      </li>
+      <li class="flex items-start gap-3">
+        <input type="checkbox" class="mt-1 w-4 h-4 accent-slate-700">
+        <div>
+          <span class="font-medium">기타</span>
+          <span class="ink-500 ml-2">→ 채널톡 자동응답 디바운싱 등 시스템 이슈</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- 액션 아이템 표 (편집 가능 + 자동 저장) -->
+  <div>
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-semibold ink-900">액션 아이템 (셀 클릭하여 직접 입력)</h3>
+      <div class="flex gap-2">
+        <button id="addRowBtn" class="text-xs px-3 py-1.5 rounded border border-ink-300 hover:bg-ink-50">+ 행 추가</button>
+        <button id="resetTableBtn" class="text-xs px-3 py-1.5 rounded border border-ink-300 hover:bg-ink-50 text-warn">초기화</button>
+      </div>
+    </div>
+    <p class="text-xs ink-500 mb-3">입력 내용은 이 브라우저에 자동 저장됩니다. 회의 후 인쇄하거나 복사하여 보존하세요.</p>
+    <table class="simple" id="actionTable">
+      <thead>
+        <tr>
+          <th style="width: 18%">누가</th>
+          <th style="width: 42%">무엇을</th>
+          <th style="width: 20%">언제까지</th>
+          <th style="width: 20%">확인자</th>
+        </tr>
+      </thead>
+      <tbody id="actionTbody">
+        <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 다음 회의 -->
+  <div class="mt-10 card p-5 bg-ink-50">
+    <div class="section-label">다음 단계</div>
+    <p class="text-sm ink-700">
+      다음 회의는 위 액션 아이템 진행 상황 점검 + 추가 병목 발굴.
+      필요 시 채널톡 AI 챗봇(ALF) 도입과 연계해 Tier 1 자동화 메시지부터 단계적 적용 검토.
+    </p>
+  </div>
+</section>
+
+<footer class="max-w-5xl mx-auto px-6 py-10 text-center text-xs ink-500">
+  법무법인 더스마트 · 채무대응팀 업무 프로세스 점검 · 2026. 5. 20.
+</footer>
+
+<!-- =================================================== -->
+<!-- JS -->
+<!-- =================================================== -->
+<script>
+  // Mermaid 초기화 — lazy 렌더 (탭 클릭 시점에 렌더)
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'neutral',
+    flowchart: {
+      curve: 'basis',
+      padding: 12,
+      htmlLabels: true
+    },
+    themeVariables: {
+      primaryColor: '#e2e8f0',
+      primaryTextColor: '#0f172a',
+      primaryBorderColor: '#1e3a5f',
+      lineColor: '#64748b',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif'
+    }
+  });
+
+  // 탭별 mermaid 렌더 캐시
+  const renderedTabs = new Set();
+
+  async function renderMermaidIn(panelId) {
+    if (renderedTabs.has(panelId)) return;
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    const nodes = panel.querySelectorAll('.mermaid');
+    if (nodes.length === 0) {
+      renderedTabs.add(panelId);
+      return;
+    }
+    try {
+      await mermaid.run({ nodes: Array.from(nodes) });
+      renderedTabs.add(panelId);
+    } catch (e) {
+      console.error('Mermaid render error:', e);
+    }
+  }
+
+  // 페이지 로드 직후 활성 탭부터 렌더
+  window.addEventListener('load', () => {
+    const activePanel = document.querySelector('.tab-panel.active');
+    if (activePanel) renderMermaidIn(activePanel.id);
+    // 인쇄 시 모든 탭이 펼쳐지므로, 인쇄 전에 전체 렌더
+    window.addEventListener('beforeprint', async () => {
+      const allPanels = document.querySelectorAll('.tab-panel');
+      for (const p of allPanels) await renderMermaidIn(p.id);
+    });
+  });
+
+  // 사건 유형 도넛
+  const ctx = document.getElementById('caseTypeChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['한정승인+상속포기 혼합', '한정승인 단독', '상속포기 단독', '해외거주자', '특별한정승인'],
+      datasets: [{
+        data: [37, 25, 19, 10, 9],
+        backgroundColor: ['#1e3a5f', '#475569', '#64748b', '#94a3b8', '#cbd5e1'],
+        borderColor: '#fff',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `${ctx.label}: ~${ctx.parsed}%`
+          }
+        }
+      },
+      cutout: '60%'
+    }
+  });
+
+  // 탭 전환 — 클릭 시점에 mermaid 렌더 (lazy)
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const target = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(target).classList.add('active');
+      // 해당 탭의 mermaid 렌더 (한 번만)
+      await renderMermaidIn(target);
+    });
+  });
+
+  // ============================================
+  // 액션 아이템 표 — 편집 가능 + 자동 저장 (localStorage)
+  // ============================================
+  const STORAGE_KEY = 'meeting_2026_05_15_action_items';
+  const CHECKBOX_KEY = 'meeting_2026_05_15_checkboxes';
+  const tbody = document.getElementById('actionTbody');
+
+  // 1) 저장된 내용 불러오기
+  function loadTable() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (!Array.isArray(data) || data.length === 0) return;
+      // 기존 행 다 지우고 저장된 행 복원
+      tbody.innerHTML = '';
+      data.forEach(row => {
+        const tr = document.createElement('tr');
+        row.forEach(cellText => {
+          const td = document.createElement('td');
+          td.contentEditable = 'true';
+          td.textContent = cellText;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    } catch (e) {
+      console.warn('표 로드 실패:', e);
+    }
+  }
+
+  // 2) 표 입력 시 자동 저장 (디바운스 500ms)
+  let saveTimer = null;
+  function saveTable() {
+    const rows = [];
+    tbody.querySelectorAll('tr').forEach(tr => {
+      const cells = [];
+      tr.querySelectorAll('td').forEach(td => cells.push(td.textContent.trim()));
+      rows.push(cells);
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+  }
+  tbody.addEventListener('input', () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveTable, 500);
+  });
+
+  // 3) 행 추가 버튼
+  document.getElementById('addRowBtn').addEventListener('click', () => {
+    const tr = document.createElement('tr');
+    for (let i = 0; i < 4; i++) {
+      const td = document.createElement('td');
+      td.contentEditable = 'true';
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+    saveTable();
+  });
+
+  // 4) 초기화 버튼
+  document.getElementById('resetTableBtn').addEventListener('click', () => {
+    if (!confirm('표 내용을 모두 지우시겠습니까?')) return;
+    tbody.querySelectorAll('td').forEach(td => { td.textContent = ''; });
+    saveTable();
+  });
+
+  // 5) 논의 안건 체크박스 자동 저장
+  const checkboxes = document.querySelectorAll('.bottleneck-checklist input[type="checkbox"]');
+  function saveCheckboxes() {
+    const state = {};
+    checkboxes.forEach((cb, i) => { state[i] = cb.checked; });
+    localStorage.setItem(CHECKBOX_KEY, JSON.stringify(state));
+  }
+  function loadCheckboxes() {
+    try {
+      const state = JSON.parse(localStorage.getItem(CHECKBOX_KEY) || '{}');
+      checkboxes.forEach((cb, i) => { if (state[i]) cb.checked = true; });
+    } catch (e) {}
+  }
+  checkboxes.forEach(cb => cb.addEventListener('change', saveCheckboxes));
+
+  // 6) 페이지 로드 시 복원
+  loadTable();
+  loadCheckboxes();
+
+  // 인쇄 시 모든 details 펼치기
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details.expander').forEach(d => { d.dataset.wasOpen = d.open; d.open = true; });
+    // 모든 탭 패널 표시
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('active'));
+  });
+  window.addEventListener('afterprint', () => {
+    document.querySelectorAll('details.expander').forEach(d => { d.open = (d.dataset.wasOpen === 'true'); });
+    // 첫 탭만 활성
+    document.querySelectorAll('.tab-panel').forEach((p, i) => {
+      if (i === 0) p.classList.add('active');
+      else p.classList.remove('active');
+    });
+  });
+</script>
+
+</body>
+</html>
